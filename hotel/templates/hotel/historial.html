@@ -1,0 +1,47 @@
+{% extends "hotel/gestion_base.html" %}
+{% load tz %}
+{% block titulo %}Historial de cambios · Hotel Oliva{% endblock %}
+{% block contenido_gestion %}
+<section class="seccion-gestion">
+    <header class="encabezado-pagina"><h1>Historial de cambios</h1></header>
+    <form method="get" class="filtros superficie" data-espera="Consultando…">
+        {{ form.as_div }}
+        <button class="boton" type="submit">Filtrar</button>
+        {% if form.is_bound %}<a class="boton-secundario" href="{% url 'hotel:historial' %}">Quitar filtros</a>{% endif %}
+    </form>
+    <div class="tabla tabla--movil" aria-label="Movimientos del hotel">
+        <table role="table">
+            <thead><tr>
+                <th scope="col">Fecha y hora de Cuenca</th><th scope="col">Quién</th>
+                <th scope="col">Movimiento</th><th scope="col">Reserva</th><th scope="col">Detalle</th>
+            </tr></thead>
+            <tbody>
+                {% for item in pagina %}
+                <tr role="row">
+                    <td data-col="Fecha">{{ item.fecha|timezone:"America/Guayaquil"|date:"d/m/Y H:i:s" }}</td>
+                    <td data-col="Quién">{% if item.usuario %}{{ item.usuario.get_username }} <small>{{ item.get_origen_display }}</small>
+                        {% else %}{{ item.get_origen_display }}{% endif %}</td>
+                    <td data-col="Movimiento">{{ item.get_accion_display }}</td>
+                    <td data-col="Reserva">{% if item.reserva_id %}#{{ item.reserva_id }}{% else %}—{% endif %}</td>
+                    <td class="texto-tabla" data-col="Detalle"><div>
+                        {% if item.estado_anterior %}{{ item.get_estado_anterior_display }} → {{ item.get_estado_nuevo_display }}{% endif %}
+                        {% if item.detalle %}<div>{{ item.detalle }}</div>{% endif %}
+                    </div></td>
+                </tr>
+                {% empty %}
+                <tr class="fila-vacia"><td colspan="5">
+                    {% if form.is_bound %}No hay movimientos para esos filtros.{% else %}Aquí aparecerán los cambios desde que se activó el historial.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagina.has_other_pages %}
+    <nav class="paginacion" aria-label="Páginas del historial">
+        {% if pagina.has_previous %}<a href="{% querystring page=pagina.previous_page_number %}">← Anterior</a>{% endif %}
+        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a href="{% querystring page=pagina.next_page_number %}">Siguiente →</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

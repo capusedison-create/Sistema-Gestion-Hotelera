@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c2b25">
+    <title>{% block titulo %}Hotel Oliva{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'hotel/acceso.css' %}">
+    {% block estilos %}{% endblock %}
+    <script src="{% static 'hotel/interacciones.js' %}" defer></script>
+</head>
+<body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {% block cabecera %}
+    <header class="barra">
+        <div class="marco navegacion">
+            <a class="marca" href="{% url 'hotel:inicio' %}" aria-label="Hotel Oliva, inicio">Oliva <small>HOTEL · CUENCA</small></a>
+            <nav class="navegacion-publica" aria-label="Navegación principal">
+                <a href="{% url 'hotel:inicio' %}#habitaciones">Habitaciones</a>
+                <a href="{% url 'hotel:inicio' %}#ubicacion">Ubicación</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'hotel:gestion' %}">Gestión</a>
+                {% elif user.is_authenticated %}
+                    <a href="{% url 'hotel:mi_cuenta' %}">Mis reservas</a>
+                {% else %}
+                    <a href="{% url 'hotel:buscar_reserva' %}">Mi reserva</a>
+                {% endif %}
+            </nav>
+            <div class="acciones-cabecera">
+                {% if request.resolver_match.url_name == "inicio" %}
+                    <a class="boton boton--bronce" href="#disponibilidad" data-enfocar-fecha>Reservar <span aria-hidden="true">↗</span></a>
+                {% else %}
+                    <a class="boton boton--bronce" href="{% url 'hotel:disponibilidad' %}">Reservar <span aria-hidden="true">↗</span></a>
+                {% endif %}
+                <details class="cuenta">
+                    <summary>Cuenta <span aria-hidden="true">⌄</span></summary>
+                    <div class="cuenta-enlaces">
+                        {% if user.is_authenticated %}
+                            {% if user.is_staff %}
+                                <a href="{% url 'hotel:gestion' %}">Panel de gestión</a>
+                            {% else %}
+                                <a href="{% url 'hotel:perfil' %}">Mi perfil</a>
+                            {% endif %}
+                            <form method="post" action="{% url 'hotel:salir' %}">
+                                {% csrf_token %}
+                                <button class="enlace" type="submit">Cerrar sesión</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'hotel:ingresar' %}">Iniciar sesión</a>
+                            <a href="{% url 'hotel:registro' %}">Crear cuenta</a>
+                        {% endif %}
+                    </div>
+                </details>
+            </div>
+        </div>
+    </header>
+    {% endblock %}
+    {% block principal %}
+    <main class="marco" id="contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+    {% endblock %}
+</body>
+</html>

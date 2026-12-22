@@ -1,0 +1,13 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Consultar reserva · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="panel">
+    <h1>Consultar reserva</h1>
+    <p>Ingresa el código privado que viste al reservar como invitado.</p>
+    <form method="post" data-espera="Consultando…">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button class="boton" type="submit">Ver reserva</button>
+    </form>
+</section>
+{% endblock %}

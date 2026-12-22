@@ -1,0 +1,14 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Iniciar sesión · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="panel">
+    <h1>Bienvenido de nuevo</h1>
+    <form method="post" data-espera="Ingresando…">
+        {% csrf_token %}
+        {{ form.as_div }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="boton" type="submit">Iniciar sesión</button>
+    </form>
+    <p>¿Aún no tienes cuenta? <a href="{% url 'hotel:registro' %}">Regístrate</a></p>
+</section>
+{% endblock %}

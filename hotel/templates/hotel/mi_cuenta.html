@@ -1,0 +1,31 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Mis reservas · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="seccion">
+    <header class="encabezado-pagina">
+        <div>
+            <h1>Mis reservas</h1>
+            <a class="enlace-atrás" href="{% url 'hotel:perfil' %}">Mi perfil</a>
+        </div>
+        <a class="boton" href="{% url 'hotel:disponibilidad' %}">Consultar disponibilidad <span aria-hidden="true">→</span></a>
+    </header>
+    {% for mensaje in messages %}<p class="aviso {{ mensaje.tags }}" role="status">{{ mensaje }}</p>{% endfor %}
+    <div class="reservas-cliente">
+        {% for reserva in reservas %}
+        <article class="superficie reserva-cliente">
+            <div>
+                <span class="estado-reserva estado--{{ reserva.estado_orden }}">{{ reserva.etiqueta_orden }}</span>
+                <h2>{% if reserva.es_conjunta %}{{ reserva.numero_habitaciones }} habitaciones{% else %}Habitación {{ reserva.habitacion.numero }}{% endif %}</h2>
+                <p>{{ reserva.fecha_entrada|date:"d/m/Y" }} al {{ reserva.fecha_salida|date:"d/m/Y" }}</p>
+            </div>
+            <div>
+                <p class="monto">Saldo USD {{ reserva.saldo_orden|floatformat:2 }}</p>
+                <a class="boton-secundario" href="{% url 'hotel:detalle_reserva' reserva.pk %}">Ver reserva #{{ reserva.pk }}</a>
+            </div>
+        </article>
+        {% empty %}
+        <div class="vacio superficie"><p>Todavía no tienes reservas registradas.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

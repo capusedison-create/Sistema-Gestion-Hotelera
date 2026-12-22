@@ -1,0 +1,14 @@
+<form action="{% url 'hotel:disponibilidad' %}#resultados" method="get" class="buscador-fechas" data-buscador data-espera="Buscando…">
+    {{ form.non_field_errors }}
+    <div>{{ form.entrada.as_field_group }}</div>
+    <div>{{ form.salida.as_field_group }}</div>
+    <div>
+        {{ form.personas.label_tag }}
+        {{ form.personas.errors }}
+        {{ form.personas }}
+    </div>
+    <button class="boton" type="submit"><span data-texto-boton>Buscar habitaciones</span> <span aria-hidden="true">→</span></button>
+    {% if form.personas.help_text %}
+        <p class="ayuda-capacidad" id="{{ form.personas.auto_id }}_helptext">{{ form.personas.help_text }}</p>
+    {% endif %}
+</form>

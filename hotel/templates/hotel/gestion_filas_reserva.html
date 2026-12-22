@@ -1,0 +1,70 @@
+{% load tz %}
+<div class="lista-reservas">
+    {% for reserva in reservas %}
+    <article class="registro-reserva" id="reserva-{{ reserva.pk }}">
+        <header class="registro-reserva-cabecera">
+            <div>
+                <h2>{{ reserva.huesped }}</h2>
+                <p>{% if reserva.es_conjunta %}Conjunta #{{ reserva.orden_id }} · {% endif %}Reserva #{{ reserva.pk }} · Habitación {{ reserva.habitacion.numero }}</p>
+            </div>
+            <div class="registro-reserva-estado">
+                <span class="estado-reserva estado--{{ reserva.estado }}">{{ reserva.get_estado_display }}</span>
+                {% if reserva.estado == "revision" %}
+                    <small>Hasta {{ reserva.revision_hasta|timezone:"America/Guayaquil"|date:"d/m H:i" }}</small>
+                {% else %}
+                    <small>{{ reserva.fecha_entrada|date:"d/m" }} al {{ reserva.fecha_salida|date:"d/m/Y" }}</small>
+                {% endif %}
+            </div>
+        </header>
+        <details data-detalle-reserva="Reserva #{{ reserva.pk }}">
+            <summary class="boton-secundario">
+                {% if reserva.estado == "revision" %}Revisar transferencia{% else %}Ver detalle{% endif %}
+                <span aria-hidden="true">→</span>
+            </summary>
+            <div class="ficha-reserva" data-ficha-reserva>
+                <h3>{{ reserva.huesped }}</h3>
+                {% if reserva.es_conjunta %}<p>Reserva conjunta #{{ reserva.orden_id }}. Importes de esta habitación.</p>{% endif %}
+                <p>Habitación {{ reserva.habitacion.numero }} · <span class="estado-reserva estado--{{ reserva.estado }}">{{ reserva.get_estado_display }}</span></p>
+                <dl class="ficha-datos">
+                    <div><dt>Entrada</dt><dd>{{ reserva.fecha_entrada|date:"d/m/Y" }}</dd></div>
+                    <div><dt>Salida</dt><dd>{{ reserva.fecha_salida|date:"d/m/Y" }}</dd></div>
+                    <div><dt>Total</dt><dd>USD {{ reserva.total|floatformat:2 }}</dd></div>
+                    <div><dt>Pagado</dt><dd>USD {{ reserva.pagado|floatformat:2 }}</dd></div>
+                    <div><dt>Saldo</dt><dd>USD {{ reserva.saldo|floatformat:2 }}</dd></div>
+                    {% if reserva.personas %}<div><dt>Huéspedes</dt><dd>{{ reserva.personas }}</dd></div>{% endif %}
+                    {% if reserva.referencia %}<div><dt>Referencia</dt><dd>{{ reserva.referencia }}</dd></div>{% endif %}
+                    {% if reserva.estado == "pendiente" %}
+                        <div><dt>Pagar hasta</dt><dd>{{ reserva.vence|timezone:"America/Guayaquil"|date:"d/m H:i" }}</dd></div>
+                    {% elif reserva.estado == "revision" %}
+                        <div><dt>Verificar hasta</dt><dd>{{ reserva.revision_hasta|timezone:"America/Guayaquil"|date:"d/m H:i" }}</dd></div>
+                    {% endif %}
+                    {% if reserva.entrada_real %}
+                        <div><dt>Entrada real</dt><dd>{{ reserva.entrada_real|timezone:"America/Guayaquil"|date:"d/m H:i" }}</dd></div>
+                    {% endif %}
+                    {% if reserva.salida_real %}
+                        <div><dt>Salida real</dt><dd>{{ reserva.salida_real|timezone:"America/Guayaquil"|date:"d/m H:i" }}</dd></div>
+                    {% endif %}
+                    {% if reserva.devolucion %}
+                        <div><dt>{% if reserva.devuelto_el %}Devuelto{% else %}Por devolver{% endif %}</dt><dd>USD {{ reserva.devolucion|floatformat:2 }}</dd></div>
+                    {% endif %}
+                </dl>
+                {% if reserva.estado == "confirmada" and reserva.habitacion.condicion_operativa != "habilitada" %}
+                    <p class="aviso error">Habitación fuera de servicio.</p>
+                {% endif %}
+                {% include "hotel/gestion_acciones_reserva.html" %}
+            </div>
+        </details>
+    </article>
+    {% empty %}
+    <div class="superficie vacio"><p>{% if filtro.is_bound %}No hay reservas para esos filtros.{% else %}Todavía no hay reservas registradas.{% endif %}</p></div>
+    {% endfor %}
+</div>
+{% if reservas %}
+<dialog class="capa-reserva" data-panel-reserva aria-labelledby="titulo-panel-reserva">
+    <div class="capa-reserva-cabecera">
+        <h2 id="titulo-panel-reserva">Reserva</h2>
+        <button class="boton-secundario" type="button" data-cerrar-panel>Cerrar</button>
+    </div>
+    <div data-contenido-panel></div>
+</dialog>
+{% endif %}

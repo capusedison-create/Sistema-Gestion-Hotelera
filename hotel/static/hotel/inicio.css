@@ -1,0 +1,91 @@
+.inicio { padding-top: clamp(.7rem, 2vw, 1.45rem); }
+
+.oliva-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    min-height: clamp(24rem, 38vw, 31rem);
+    padding: clamp(1.45rem, 3.4vw, 3.4rem) clamp(1.45rem, 5.3vw, 5rem) clamp(3.55rem, 5.9vw, 5.1rem);
+    border-radius: 1.2rem;
+    color: var(--papel);
+    background: var(--noche);
+}
+.oliva-hero-foto {
+    position: absolute;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    object-position: 62% 53%;
+}
+.oliva-hero::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(92deg, #14241ced 2%, #15231bbf 33%, #17221b35 70%, #17221b0a 100%);
+}
+.oliva-titular { display: grid; justify-items: start; gap: .95rem; }
+.oliva-etiqueta { color: #f2d9ad; font-size: .83rem; font-weight: 650; letter-spacing: .06em; }
+.oliva-hero h1 { max-width: 39rem; font-size: clamp(3.35rem, 6.8vw, 6.3rem); line-height: .88; letter-spacing: -.025em; }
+.oliva-titular .boton { margin-top: .45rem; }
+.oliva-busqueda {
+    position: relative;
+    margin: -3.4rem clamp(.6rem, 4vw, 3.6rem) 0;
+    padding: clamp(1rem, 2.5vw, 1.6rem);
+    border: 1px solid var(--borde);
+    border-radius: 1rem;
+    background: var(--papel);
+    box-shadow: 0 18px 38px #23362c17;
+}
+.oliva-busqueda h2 { margin-bottom: .78rem; }
+.oliva-seccion { padding-block: clamp(1.9rem, 5vw, 4rem); }
+.oliva-intro { display: grid; grid-template-columns: .8fr 1.2fr; gap: 1rem; align-items: center; border-bottom: 1px solid var(--borde); }
+.oliva-intro p { max-width: 36rem; color: var(--muted); }
+.oliva-tarjetas { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap: .8rem; margin-top: 1rem; }
+.oliva-tarjetas article { display: grid; gap: .5rem; align-content: start; padding: 1.25rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--papel); }
+.oliva-tarjetas h3 { font: 400 1.9rem/1.05 var(--editorial); }
+.oliva-tarjetas p { color: var(--muted); }
+.oliva-tarjetas .oliva-precio { margin: .25rem 0 0; color: var(--tinta); font-size: 1.03rem; font-weight: 700; }
+.oliva-precio span { font-weight: 400; font-size: .83rem; color: var(--muted); }
+.oliva-enlace { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; font-weight: 650; font-size: .85rem; }
+.oliva-en-el-hotel { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.oliva-servicios, .oliva-ubicacion { padding: clamp(1.2rem, 3vw, 2.2rem); border-radius: var(--radio); }
+.oliva-servicios { background: #e8eee3; border: 1px solid #cbd7c7; }
+.oliva-servicios ul { list-style: none; margin: .8rem 0 0; padding: 0; }
+.oliva-servicios li { padding: .55rem 0; border-bottom: 1px solid #cbd7c7; }
+.oliva-servicios li:last-child { border: 0; }
+.oliva-ubicacion { background: var(--noche); color: var(--papel); }
+.oliva-ubicacion p, .oliva-ubicacion address { margin-block: .6rem; }
+.oliva-ubicacion address { font-style: normal; }
+.oliva-ubicacion a:not(.boton) { color: var(--bronce-claro); overflow-wrap: anywhere; }
+.oliva-ubicacion small { display: block; color: #e2ded2; margin-top: .85rem; }
+.oliva-preguntas details { border-bottom: 1px solid var(--borde); padding: .75rem .2rem; }
+.oliva-preguntas summary { cursor: pointer; font-weight: 650; }
+.oliva-preguntas details p { margin: .55rem 0 .15rem 1.05rem; max-width: 55rem; }
+.oliva-pie { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .8rem; padding: 1.25rem; background: var(--noche); color: var(--papel); border-radius: .9rem; margin-bottom: 1rem; }
+.oliva-pie a:not(.marca) { color: var(--papel); }
+
+@media (max-width: 700px) {
+    .oliva-hero {
+        min-height: 22rem;
+        align-items: end;
+        padding: 1.15rem 1.2rem 2rem;
+    }
+    .oliva-hero::after { background: linear-gradient(8deg, #14241cee 0%, #15231b98 48%, #17221b20 100%); }
+    .oliva-hero-foto { object-position: 61% center; }
+    .oliva-titular { gap: .65rem; }
+    .oliva-hero h1 { font-size: clamp(2.9rem, 10vw, 4.9rem); }
+    .oliva-busqueda { margin: -.65rem .45rem 0; }
+    .oliva-intro, .oliva-en-el-hotel { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+    .oliva-hero { min-height: 18.5rem; }
+    .oliva-titular .boton { padding-inline: .72rem; }
+    .oliva-busqueda { margin-inline: .25rem; }
+    .oliva-busqueda .buscador-fechas label { font-size: .79rem; }
+    .oliva-busqueda .buscador-fechas .boton { padding-inline: .38rem; }
+}

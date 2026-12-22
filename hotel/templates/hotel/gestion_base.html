@@ -1,0 +1,64 @@
+{% extends "hotel/acceso_base.html" %}
+{% load static %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'hotel/gestion.css' %}">{% endblock %}
+{% block cabecera %}{% endblock %}
+{% block principal %}
+<div class="gestion">
+    <aside class="gestion-lateral">
+        <div class="gestion-marca">
+            <a class="marca" href="{% url 'hotel:gestion' %}" aria-label="Hotel Oliva, recepción">Oliva <small>GESTIÓN · CUENCA</small></a>
+            <button type="button" class="boton boton--bronce" data-alternar-menu aria-controls="gestion-menu" aria-expanded="true" hidden>Módulos <span aria-hidden="true">⌄</span></button>
+        </div>
+        <div class="gestion-menu" id="gestion-menu" data-menu-gestion>
+            <nav aria-label="Módulos de gestión">
+                {% with pagina=request.resolver_match.url_name modulo=request.resolver_match.kwargs.modulo %}
+                <a href="{% url 'hotel:gestion' %}" {% if pagina == "gestion" %}aria-current="page"{% endif %}>Recepción</a>
+                {% if perms.hotel.view_reserva %}
+                    <a href="{% url 'hotel:lista_reservas' %}" {% if pagina == "lista_reservas" or modulo == "reservas" %}aria-current="page"{% endif %}>Reservas</a>
+                {% endif %}
+                {% if perms.hotel.view_habitacion %}
+                    <a href="{% url 'hotel:lista_habitaciones' %}" {% if pagina == "lista_habitaciones" or modulo == "habitaciones" %}aria-current="page"{% endif %}>Habitaciones</a>
+                {% endif %}
+                {% if perms.hotel.view_huesped %}
+                    <a href="{% url 'hotel:lista_huespedes' %}" {% if pagina == "lista_huespedes" or modulo == "huespedes" %}aria-current="page"{% endif %}>Huéspedes</a>
+                {% endif %}
+                {% if perms.hotel.view_pago %}
+                    <a href="{% url 'hotel:gestion_listado' 'pagos' %}" {% if modulo == "pagos" %}aria-current="page"{% endif %}>Pagos</a>
+                {% endif %}
+                {% if perms.hotel.view_reserva and perms.hotel.view_pago %}
+                    <a href="{% url 'hotel:reporte' %}" {% if pagina == "reporte" %}aria-current="page"{% endif %}>Reportes</a>
+                {% endif %}
+                {% if perms.hotel.view_movimientohotel %}
+                    <a href="{% url 'hotel:historial' %}" {% if pagina == "historial" %}aria-current="page"{% endif %}>Historial</a>
+                {% endif %}
+                {% if perms.hotel.view_tipohabitacion or perms.auth.view_user or perms.hotel.change_informacionhotel %}
+                <div class="gestion-menu-grupo">
+                    <p>Configuración</p>
+                    {% if perms.hotel.view_tipohabitacion %}
+                        <a href="{% url 'hotel:gestion_listado' 'tipos' %}" {% if modulo == "tipos" %}aria-current="page"{% endif %}>Tipos de habitación</a>
+                    {% endif %}
+                    {% if perms.auth.view_user %}
+                        <a href="{% url 'hotel:gestion_listado' 'usuarios' %}" {% if modulo == "usuarios" %}aria-current="page"{% endif %}>Usuarios</a>
+                    {% endif %}
+                    {% if perms.hotel.change_informacionhotel %}
+                        <a href="{% url 'hotel:gestion_editar' 'informacion' 1 %}" {% if modulo == "informacion" %}aria-current="page"{% endif %}>Información del hotel</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endwith %}
+            </nav>
+            <div class="gestion-sesion">
+                <a href="{% url 'hotel:inicio' %}">Ver sitio del hotel <span aria-hidden="true">↗</span></a>
+                <form method="post" action="{% url 'hotel:salir' %}">
+                    {% csrf_token %}
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+    <main class="gestion-contenido" id="contenido">
+        {% for mensaje in messages %}<p class="aviso {{ mensaje.tags }}" role="status">{{ mensaje }}</p>{% endfor %}
+        {% block contenido_gestion %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

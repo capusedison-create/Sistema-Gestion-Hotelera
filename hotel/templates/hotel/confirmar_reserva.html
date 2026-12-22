@@ -1,0 +1,100 @@
+{% extends "hotel/acceso_base.html" %}
+{% load static l10n %}
+{% block titulo %}Completa tu reserva · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="seccion">
+    <a class="enlace-atrás" href="{% url 'hotel:disponibilidad' %}{% if consulta %}?{{ consulta }}#resultados{% endif %}">← Volver a disponibilidad</a>
+    <h1>Completa tu reserva{% if es_conjunta %} conjunta{% endif %}</h1>
+    {{ fechas.errors }}
+    {% if disponible %}
+    <div class="compra">
+        <aside class="resumen">
+            <h2>Tu estancia</h2>
+            {% if es_conjunta %}
+                <ul>
+                    {% for parte in partes %}
+                        <li>Habitación {{ parte.habitacion.numero }} · {{ parte.habitacion.tipo.nombre }} · {{ parte.personas }} huésped{{ parte.personas|pluralize:"es" }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Habitación {{ partes.0.habitacion.numero }} · {{ partes.0.habitacion.tipo.nombre }}</p>
+            {% endif %}
+            <dl>
+                <dt>Entrada desde las {{ informacion.entrada|time:"H:i" }}</dt>
+                <dd>{{ estancia.fecha_entrada|date:"d/m/Y" }}</dd>
+                <dt>Salida hasta las {{ informacion.salida|time:"H:i" }}</dt>
+                <dd>{{ estancia.fecha_salida|date:"d/m/Y" }}</dd>
+                <dt>Personas</dt><dd>{{ estancia.personas }}</dd>
+                <dt>Tarifa por noche</dt><dd>USD {{ estancia.tarifa_noche_acordada|floatformat:2 }}</dd>
+                <dt>Total de la estancia</dt><dd><strong>USD {{ estancia.total|floatformat:2 }}</strong></dd>
+            </dl>
+        </aside>
+        <form method="post" class="panel compra-form" id="compra" data-espera="Registrando reserva…">
+            {% csrf_token %}
+            {% if es_conjunta %}
+                {% for habitacion in estancia.habitaciones %}
+                    <input type="hidden" name="habitacion" value="{{ habitacion.pk|unlocalize }}">
+                {% endfor %}
+            {% endif %}
+            <input type="hidden" name="entrada" value="{{ estancia.fecha_entrada|date:'Y-m-d' }}">
+            <input type="hidden" name="salida" value="{{ estancia.fecha_salida|date:'Y-m-d' }}">
+            <input type="hidden" name="personas" value="{{ estancia.personas|unlocalize }}">
+            {% for campo in pago.hidden_fields %}
+                {{ campo }}{{ campo.errors }}
+            {% endfor %}
+            {{ pago.non_field_errors }}
+            <fieldset>
+                <legend>Datos del huésped</legend>
+                {% if contacto %}{{ contacto.as_div }}{% else %}
+                <p>{{ user.huesped }} · {{ user.huesped.correo }}</p>
+                <p><a href="{% url 'hotel:perfil' %}">Actualizar mis datos</a></p>
+                {% endif %}
+            </fieldset>
+            <fieldset>
+                <legend>Pago</legend>
+                {{ pago.opcion.as_field_group }}
+                {{ pago.metodo.as_field_group }}
+                {% if es_conjunta %}
+                    <p>El abono cubre la primera noche de todas las habitaciones seleccionadas.</p>
+                {% endif %}
+                <div class="compra-importe" data-resumen-pago data-abono="{{ estancia.tarifa_noche_acordada|unlocalize }}" data-total="{{ estancia.total|unlocalize }}">
+                    <span>A pagar ahora</span>
+                    <strong aria-live="polite">USD {% if pago.opcion.value == "total" %}{{ estancia.total|floatformat:2 }}{% else %}{{ estancia.tarifa_noche_acordada|floatformat:2 }}{% endif %}</strong>
+                </div>
+                {% if demo %}
+                <div id="tarjeta-demostracion" data-anio="{{ anio_minimo|unlocalize }}">
+                    <p><strong>Modo de prueba.</strong> Usa únicamente los datos de demostración.</p>
+                    <p>Tarjeta <strong>4242 4242 4242 4242</strong> · Vencimiento <strong>12/{{ anio_minimo|add:1 }}</strong> · Código <strong>123</strong></p>
+                    <button type="button" id="usar-tarjeta" class="boton">Usar tarjeta de prueba</button>
+                    <div>
+                        <label for="numero-prueba">Número de tarjeta</label>
+                        <input id="numero-prueba" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="compra-tarjeta">
+                        <div>
+                            <label for="vencimiento-prueba">Vencimiento</label>
+                            <input id="vencimiento-prueba" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="MM/AAAA">
+                        </div>
+                        <div>
+                            <label for="codigo-prueba">CVV de prueba</label>
+                            <input id="codigo-prueba" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="000">
+                        </div>
+                    </div>
+                    <p id="error-tarjeta" class="errorlist" role="alert" hidden></p>
+                </div>
+                <noscript><p>Para usar la tarjeta de prueba, activa JavaScript. También puedes seleccionar transferencia simulada.</p></noscript>
+                <script src="{% static 'hotel/compra.js' %}" defer></script>
+                {% endif %}
+                <p>Si eliges transferencia, informa la referencia al apartar. Recepción tendrá hasta 24 horas para verificarla, con la hora de entrada como límite.</p>
+            </fieldset>
+            <fieldset>
+                <legend>Condiciones de la reserva</legend>
+                <p>Los apartados pendientes vencen en 24 horas como máximo. Con al menos 48 horas antes de la llegada, la devolución es completa. Después, o si no te presentas, se retiene hasta una noche {% if es_conjunta %}por habitación {% endif %}de lo pagado.</p>
+                {{ pago.acepto.as_field_group }}
+            </fieldset>
+            <button class="boton" type="submit">Completar reserva</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

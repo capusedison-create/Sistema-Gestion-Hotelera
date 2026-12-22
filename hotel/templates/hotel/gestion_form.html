@@ -1,0 +1,35 @@
+{% extends "hotel/gestion_base.html" %}
+{% block titulo %}{{ titulo }} · Hotel Oliva{% endblock %}
+{% block contenido_gestion %}
+<section class="seccion-gestion">
+    <header class="encabezado-pagina">
+        <div><a class="enlace-atrás" href="{{ regreso }}">← Volver</a><h1>{{ titulo }}</h1></div>
+    </header>
+    {% if reserva_pago %}
+    <div class="aviso">
+        <strong>Reserva #{{ reserva_pago.pk }} · Referencia {{ reserva_pago.referencia }}</strong>
+        <p>Comprueba el depósito y registra el importe recibido. El abono mínimo es USD {{ abono_minimo|default:reserva_pago.tarifa_noche_acordada|floatformat:2 }}.</p>
+    </div>
+    {% endif %}
+    {% if reserva_conjunta %}
+    <section class="superficie" aria-label="Resumen de la reserva conjunta">
+        <h2>Reserva conjunta #{{ reserva_conjunta.pk }}</h2>
+        <ul>{% for parte in partes %}<li>Habitación {{ parte.habitacion.numero }} · {{ parte.habitacion.tipo.nombre }}</li>{% endfor %}</ul>
+        <p><strong>Saldo pendiente · USD {{ saldo_conjunto|floatformat:2 }}</strong></p>
+        <p>El importe se distribuirá entre las habitaciones.</p>
+    </section>
+    {% endif %}
+    <form method="post" class="panel panel--gestion" data-espera="{% if reserva_pago %}Verificando…{% else %}Guardando…{% endif %}">
+        {% csrf_token %}
+        {{ form.as_div }}
+        {% if solo_lectura %}
+        <p>Usa las acciones de la lista de reservas para registrar pagos, entradas, salidas o cancelaciones.</p>
+        {% else %}
+            <div class="botones">
+                <button class="boton" type="submit">{% if reserva_pago %}Registrar transferencia{% else %}Guardar{% endif %}</button>
+                <a class="boton-secundario" href="{{ regreso }}">Cancelar</a>
+            </div>
+        {% endif %}
+    </form>
+</section>
+{% endblock %}

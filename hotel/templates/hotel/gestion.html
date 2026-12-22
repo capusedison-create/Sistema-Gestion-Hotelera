@@ -1,0 +1,44 @@
+{% extends "hotel/gestion_base.html" %}
+{% block titulo %}Recepción · Hotel Oliva{% endblock %}
+{% block contenido_gestion %}
+<section class="seccion-gestion">
+    <header class="encabezado-pagina">
+        <div>
+            <h1>Recepción</h1>
+            <p><time datetime="{{ hoy|date:'Y-m-d' }}">{{ hoy|date:"l, j \d\e F \d\e Y"|capfirst }}</time> · Cuenca</p>
+        </div>
+        {% if perms.hotel.add_reserva %}
+            <a class="boton" href="{% url 'hotel:gestion_crear' 'reservas' %}"><span aria-hidden="true">+</span> Nueva reserva</a>
+        {% endif %}
+    </header>
+
+    {% if perms.hotel.view_reserva %}
+    {% url 'hotel:gestion' as recepcion %}
+    <nav class="bandejas" aria-label="Tareas de recepción">
+        <a href="{{ recepcion }}?bandeja=llegadas" {% if bandeja == "llegadas" %}aria-current="page"{% endif %}>
+            <span>Llegadas de hoy</span><strong>{{ llegadas }}</strong>
+        </a>
+        <a href="{{ recepcion }}?bandeja=salidas" {% if bandeja == "salidas" %}aria-current="page"{% endif %}>
+            <span>Salidas pendientes</span><strong>{{ salidas }}</strong>
+        </a>
+        <a href="{{ recepcion }}?bandeja=transferencias" {% if bandeja == "transferencias" %}aria-current="page"{% endif %}>
+            <span>Transferencias por revisar</span><strong>{{ transferencias }}</strong>
+        </a>
+    </nav>
+    <div class="bandeja-contenido">
+        {% if reservas %}
+            {% include "hotel/gestion_filas_reserva.html" %}
+        {% else %}
+            <div class="superficie vacio">
+                {% if bandeja == "llegadas" %}<p>No hay llegadas programadas para hoy.</p>{% endif %}
+                {% if bandeja == "salidas" %}<p>No hay salidas pendientes para hoy.</p>{% endif %}
+                {% if bandeja == "transferencias" %}<p>No hay transferencias por revisar.</p>{% endif %}
+                <a class="boton boton--suave" href="{% url 'hotel:lista_reservas' %}">Ver todas las reservas</a>
+            </div>
+        {% endif %}
+    </div>
+    {% else %}
+        <p class="aviso">Tu cuenta puede abrir los módulos disponibles en el menú.</p>
+    {% endif %}
+</section>
+{% endblock %}

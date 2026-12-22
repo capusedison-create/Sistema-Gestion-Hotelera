@@ -1,0 +1,42 @@
+{% extends "hotel/gestion_base.html" %}
+{% block titulo %}Ocupación y pagos · Hotel Oliva{% endblock %}
+{% block contenido_gestion %}
+<section class="seccion-gestion">
+    <header class="encabezado-pagina"><h1>Ocupación y pagos</h1></header>
+    <form method="get" class="filtros superficie" data-espera="Consultando…">
+        {{ form.as_div }}
+        <button class="boton" type="submit">Consultar reporte</button>
+    </form>
+    {% if resumen %}
+    <dl class="resumen-gestion">
+        <div><dt>Noches reservadas</dt><dd>{{ resumen.noches }}</dd></div>
+        <div><dt>Ocupación del período</dt><dd>{% if resumen.ocupacion != None %}{{ resumen.ocupacion|floatformat:1 }} %{% else %}—{% endif %}</dd></div>
+        <div><dt>Pagos registrados</dt><dd>USD {{ resumen.registrados|floatformat:2 }}</dd></div>
+        <div><dt>Pagos de prueba</dt><dd>USD {{ resumen.simulados|floatformat:2 }}</dd></div>
+        <div><dt>Devoluciones registradas</dt><dd>USD {{ resumen.devoluciones|floatformat:2 }}</dd></div>
+    </dl>
+    <h2>Detalle por día</h2>
+    <p class="criterio-reporte">La ocupación cuenta las noches con reservas confirmadas, en estancia o finalizadas entre las habitaciones habilitadas hoy. Los pagos y devoluciones figuran el día en que se registraron, en hora de Cuenca.</p>
+    <div class="tabla tabla--movil" aria-label="Detalle diario de ocupación y pagos">
+        <table role="table">
+            <thead>
+                <tr><th scope="col">Fecha</th><th scope="col">Reservadas</th><th scope="col">Habilitadas</th>
+                    <th scope="col">Ocupación</th><th scope="col">Pagos registrados (USD)</th>
+                    <th scope="col">Pagos de prueba (USD)</th><th scope="col">Devoluciones (USD)</th></tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr role="row"><th scope="row" data-col="Fecha">{{ fila.dia|date:"d/m/Y" }}</th>
+                    <td data-col="Reservadas">{{ fila.ocupadas }}</td>
+                    <td data-col="Habilitadas">{{ fila.capacidad }}</td>
+                    <td data-col="Ocupación">{% if fila.ocupacion != None %}{{ fila.ocupacion|floatformat:1 }} %{% else %}—{% endif %}</td>
+                    <td data-col="Pagos (USD)">{{ fila.registrados|floatformat:2 }}</td>
+                    <td data-col="Prueba (USD)">{{ fila.simulados|floatformat:2 }}</td>
+                    <td data-col="Devolución (USD)">{{ fila.devoluciones|floatformat:2 }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

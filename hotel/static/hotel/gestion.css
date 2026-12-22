@@ -1,0 +1,164 @@
+.gestion {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0,1fr);
+    min-height: 100dvh;
+}
+.gestion-lateral {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: auto;
+    padding: 1.7rem 1rem 1rem;
+    background: var(--noche);
+    color: var(--papel);
+}
+.gestion-marca { display: flex; align-items: center; justify-content: space-between; padding-inline: .6rem; }
+.gestion-menu { margin-top: 1.8rem; }
+.gestion-menu nav { display: grid; gap: .3rem; }
+.gestion-menu a, .gestion-sesion button {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: .55rem .72rem;
+    color: inherit;
+    font-size: .9rem;
+    text-decoration: none;
+    border: 0;
+    border-radius: .53rem;
+    background: transparent;
+    transition: background 160ms ease;
+}
+.gestion-menu a:hover, .gestion-sesion button:hover { background: #354a3f; }
+.gestion-menu a[aria-current="page"] { color: var(--noche); font-weight: 700; background: #dee9db; }
+.gestion-menu-grupo { border-top: 1px solid #405446; margin-top: .6rem; padding-top: .7rem; }
+.gestion-menu-grupo p { padding: .2rem .72rem; color: #c6cfbf; font-size: .77rem; font-weight: 650; }
+.gestion-sesion { border-top: 1px solid #405446; margin-top: .7rem; padding-top: .45rem; }
+.gestion-sesion a { gap: .4rem; }
+.gestion-sesion button { cursor: pointer; width: 100%; text-align: left; }
+
+.gestion-contenido { min-width: 0; width: min(100%, 86rem); margin-inline: auto; padding: clamp(1rem, 3vw, 3rem); }
+.seccion-gestion { min-width: 0; }
+.seccion-gestion .encabezado-pagina { padding-bottom: .95rem; border-bottom: 1px solid var(--borde); }
+.seccion-gestion .encabezado-pagina h1 { line-height: 1.02; }
+.seccion-gestion .filtros { margin-top: 0; }
+.panel--gestion { margin: 1rem 0; width: min(100%, 44rem); }
+.panel--gestion > div:first-of-type { margin-top: 0; }
+.panel--gestion > .botones { padding-top: .75rem; border-top: 1px solid var(--borde); margin-bottom: 0; }
+.criterio-reporte { color: var(--muted); margin-block: .45rem 1rem; max-width: 56rem; }
+
+.bandejas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .78rem; margin-block: 1.15rem; }
+.bandejas a {
+    min-height: 6.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: .35rem;
+    padding: .8rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: .7rem;
+    color: var(--tinta);
+    background: var(--papel);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 650;
+    transition: border 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.bandejas strong { font: 400 2.5rem/.95 var(--editorial); }
+.bandejas a[aria-current="page"] { background: var(--oliva-claro); border-color: #84a081; box-shadow: inset 0 -3px 0 #5b795d; }
+@media (hover: hover) {
+    .bandejas a:hover { border-color: #84a081; transform: translateY(-2px); }
+}
+.bandejas a:active { transform: translateY(1px); }
+.lista-reservas { display: grid; gap: .65rem; }
+.registro-reserva {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: start;
+    gap: .8rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: .7rem;
+    background: var(--papel);
+}
+.registro-reserva:has(details[open]) { grid-template-columns: minmax(0,1fr); }
+.registro-reserva-cabecera { display: flex; justify-content: space-between; align-items: center; gap: .55rem 1rem; flex-wrap: wrap; }
+.registro-reserva-cabecera h2 { font: 650 1rem/1.25 var(--fuente); overflow-wrap: anywhere; }
+.registro-reserva-cabecera p, .registro-reserva-cabecera small { color: var(--muted); font-size: .82rem; }
+.registro-reserva-cabecera p { margin-top: .27rem; }
+.registro-reserva-estado { display: grid; justify-items: start; gap: .22rem; min-width: min(10rem,100%); }
+.registro-reserva summary { list-style: none; white-space: nowrap; }
+.registro-reserva summary::-webkit-details-marker { display: none; }
+.registro-reserva details[open] summary { margin-bottom: .7rem; }
+
+.ficha-reserva { display: grid; gap: .7rem; }
+.ficha-reserva > p { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; color: var(--muted); }
+.ficha-datos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; margin-block: .25rem; }
+.ficha-datos > div { padding: .65rem; background: #f4f2e9; border-radius: .55rem; overflow-wrap: anywhere; }
+.ficha-datos dt { font-size: .78rem; color: var(--muted); }
+.ficha-datos dd { font-size: .92rem; margin: .22rem 0 0; font-weight: 650; }
+.acciones-reserva { display: grid; justify-items: start; gap: .65rem; margin-top: .3rem; }
+.ficha-enlaces { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.ficha-enlaces a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
+.capa-reserva {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    max-height: 100dvh;
+    height: 100dvh;
+    width: min(100vw, 30rem);
+    max-width: 100vw;
+    padding: 0;
+    border: none;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: -1.4rem 0 4rem #1a2b2240;
+}
+.capa-reserva::backdrop { background: rgb(25 37 28 / 58%); }
+.capa-reserva[open] { animation: llegada-panel 180ms ease-out both; }
+@keyframes llegada-panel { from { transform: translateX(1.5rem); opacity: .75; } to { transform: translateX(0); opacity: 1; } }
+.capa-reserva-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem;
+    background: var(--papel);
+    border-bottom: 1px solid var(--borde);
+}
+.capa-reserva [data-contenido-panel] { padding: 1rem 1rem 1.6rem; }
+
+.habitaciones-gestion { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap: .75rem; }
+.habitacion-gestion { display: grid; gap: .72rem; justify-items: start; align-content: start; padding: .95rem; }
+.habitacion-cabecera { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; }
+.habitacion-cabecera h2 { font-size: 1.9rem; }
+.habitacion-gestion small { color: var(--muted); font-weight: 400; }
+.habitacion-gestion p { font-size: .89rem; }
+.habitacion-gestion p + p { margin-top: .25rem; }
+
+@media (max-width: 840px) {
+    .gestion { display: block; }
+    .gestion-lateral { position: static; min-height: auto; max-height: none; overflow: visible; padding: .7rem .85rem; }
+    .gestion-marca { padding-inline: 0; }
+    .gestion-menu { margin-top: .75rem; }
+    .gestion-menu nav, .gestion-menu-grupo { display: flex; flex-wrap: wrap; gap: .16rem .3rem; }
+    .gestion-menu-grupo { width: 100%; }
+    .gestion-menu-grupo p { width: 100%; }
+    .gestion-sesion { display: flex; align-items: center; flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+    .gestion-contenido { padding-inline: .85rem; }
+    .bandejas { gap: .36rem; }
+    .bandejas a { padding: .6rem .45rem; min-height: 5.55rem; font-size: .73rem; }
+    .bandejas strong { font-size: 2rem; }
+    .registro-reserva { grid-template-columns: minmax(0,1fr); gap: .65rem; padding: .85rem; }
+    .registro-reserva-estado { min-width: 0; }
+    .registro-reserva summary { white-space: normal; }
+    .ficha-datos { gap: .4rem; }
+    .capa-reserva-cabecera { padding: .8rem .85rem; }
+    .capa-reserva [data-contenido-panel] { padding-inline: .85rem; }
+}

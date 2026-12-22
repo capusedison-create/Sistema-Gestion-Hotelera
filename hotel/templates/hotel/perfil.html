@@ -1,0 +1,16 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Mi perfil · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="panel">
+    <h1>Mi perfil</h1>
+    {% for mensaje in messages %}<p class="aviso {{ mensaje.tags }}" role="status">{{ mensaje }}</p>{% endfor %}
+    <p>Correo de acceso <strong>{{ user.email|default:user.username }}</strong></p>
+    <form method="post" data-espera="Guardando…">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button class="boton" type="submit">Guardar cambios</button>
+    </form>
+    <p><a href="{% url 'hotel:contrasena' %}">Cambiar contraseña</a></p>
+    <p><a href="{% url 'hotel:mi_cuenta' %}">Volver a mis reservas</a></p>
+</section>
+{% endblock %}

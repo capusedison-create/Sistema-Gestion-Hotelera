@@ -1,0 +1,89 @@
+{% extends "hotel/acceso_base.html" %}
+{% load tz %}
+{% block titulo %}Reserva #{{ reserva.pk }} · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="seccion">
+    <header class="encabezado-pagina">
+        <div>
+            {% if user.is_authenticated %}
+                <a class="enlace-atrás" href="{% url 'hotel:mi_cuenta' %}">← Mis reservas</a>
+            {% else %}
+                <a class="enlace-atrás" href="{% url 'hotel:buscar_reserva' %}">← Consultar reserva</a>
+            {% endif %}
+            <h1>Reserva{% if es_conjunta %} conjunta{% endif %} #{{ reserva.pk }}</h1>
+            {% if es_conjunta %}
+                <p>{{ partes|length }} habitaciones</p>
+                <ul>
+                    {% for parte in partes %}
+                        <li>Habitación {{ parte.habitacion.numero }} · {{ parte.habitacion.tipo.nombre }} · {{ parte.personas }} huésped{{ parte.personas|pluralize:"es" }} · {{ parte.get_estado_display }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}<p>Habitación {{ reserva.habitacion.numero }} · {{ reserva.habitacion.tipo.nombre }}</p>{% endif %}
+            <p>{{ reserva.fecha_entrada|date:"d/m/Y" }} al {{ reserva.fecha_salida|date:"d/m/Y" }}{% if personas %} · {{ personas }} huésped{{ personas|pluralize:"es" }}{% endif %}</p>
+        </div>
+        <span class="estado-reserva estado--{{ estado }}">{{ etiqueta }}</span>
+    </header>
+    {% if reserva.codigo_invitado and not user.is_authenticated %}
+    <div class="aviso codigo-invitado" data-codigo-invitado>
+        <div>
+            <p>Usa este código privado para volver a consultar tu reserva.</p>
+            <code class="codigo-reserva">{{ reserva.codigo_invitado }}</code>
+        </div>
+        <button class="boton-secundario" type="button" data-copiar-codigo hidden>Copiar código</button>
+        <span class="confirmacion-copia" role="status" data-mensaje-copia></span>
+    </div>
+    {% endif %}
+    <dl class="resumen-gestion">
+        <div><dt>Total</dt><dd>USD {{ total|floatformat:2 }}</dd></div>
+        <div><dt>Pagado</dt><dd>USD {{ pagado|floatformat:2 }}</dd></div>
+        <div><dt>Saldo</dt><dd>USD {{ saldo|floatformat:2 }}</dd></div>
+    </dl>
+    {% for mensaje in messages %}<p class="aviso {{ mensaje.tags }}" role="status">{{ mensaje }}</p>{% endfor %}
+    {% if estado == "pendiente" %}
+    <p>Importe elegido · USD {{ abono_elegido|floatformat:2 }}. Plazo hasta el {{ reserva.vence|timezone:"America/Guayaquil"|date:"d/m/Y H:i" }} (Cuenca).</p>
+    <p>Para esta práctica, coordina una transferencia simulada con recepción.{% if es_conjunta %} Envía una sola referencia por todas las habitaciones.{% endif %}</p>
+    <form class="panel panel--accion" method="post" action="{% url 'hotel:operar' reserva.pk %}" data-espera="Enviando referencia…">
+        {% csrf_token %}
+        <label for="referencia-transferencia">Referencia de transferencia</label>
+        <p class="helptext" id="ayuda-referencia">Escribe el número de operación del comprobante. Para la práctica, usa una referencia ficticia. Recepción revisará la referencia y el importe antes de confirmar.</p>
+        <input name="referencia" id="referencia-transferencia" aria-describedby="ayuda-referencia" required minlength="4" maxlength="90">
+        <button class="boton" type="submit" name="accion" value="informar">Enviar a revisión</button>
+    </form>
+    {% elif estado == "revision" %}
+    <div class="aviso" role="status">
+        <strong>Recepción está verificando tu transferencia.</strong>
+        <p>Referencia {{ reserva.referencia }}. Plazo hasta el {{ reserva.revision_hasta|timezone:"America/Guayaquil"|date:"d/m/Y H:i" }} (Cuenca).</p>
+        <p>Si se cumple el plazo sin verificación, {% if es_conjunta %}las habitaciones vuelven a estar disponibles{% else %}la habitación vuelve a estar disponible{% endif %}.</p>
+    </div>
+    {% elif estado == "vencida" %}
+    <div class="aviso">
+        <p>El plazo terminó y {% if es_conjunta %}las habitaciones se liberaron{% else %}la habitación se liberó{% endif %}.</p>
+        {% if reserva.referencia %}<p>Si ya transferiste, comunícate con recepción con la referencia {{ reserva.referencia }} antes de realizar otro pago.</p>{% endif %}
+        <a href="{% url 'hotel:disponibilidad' %}">Buscar otra habitación</a>
+    </div>
+    {% endif %}
+    {% if puede_cancelar %}
+    <details class="cancelacion">
+        <summary>Cancelar mi reserva{% if es_conjunta %} conjunta{% endif %}</summary>
+        <form method="post" action="{% url 'hotel:operar' reserva.pk %}" data-espera="Cancelando…">
+            {% csrf_token %}
+            <p>Con menos de 48 horas de anticipación se retiene hasta una noche {% if es_conjunta %}por habitación {% endif %}de lo pagado.</p>
+            <button class="boton-secundario boton--riesgo" type="submit" name="accion" value="cancelar">Confirmar cancelación</button>
+        </form>
+    </details>
+    {% endif %}
+    {% if hay_cargo_final %}<p>Cargo final · USD {{ cargo_final|floatformat:2 }}</p>{% endif %}
+    {% if devuelto %}<p>Devolución registrada · USD {{ devuelto|floatformat:2 }}</p>{% endif %}
+    {% if por_devolver %}<p>Devolución pendiente · USD {{ por_devolver|floatformat:2 }}</p>{% endif %}
+    <h2 class="titulo-pagos">Pagos registrados</h2>
+    {% if pagos %}
+    {% if es_conjunta %}<p>Cada fila muestra la parte del pago asignada a una habitación.</p>{% endif %}
+    <div class="tabla"><table>
+        <thead><tr><th scope="col">Fecha</th>{% if es_conjunta %}<th scope="col">Habitación</th>{% endif %}<th scope="col">Método</th><th scope="col">Monto</th></tr></thead>
+        <tbody>{% for pago in pagos %}
+            <tr><td>{{ pago.fecha|timezone:"America/Guayaquil"|date:"d/m/Y" }}</td>{% if es_conjunta %}<td>{{ pago.reserva.habitacion.numero }}</td>{% endif %}<td>{{ pago.metodo_mostrado }}</td><td>USD {{ pago.monto|floatformat:2 }}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p>Todavía no hay pagos registrados para esta reserva.</p>{% endif %}
+</section>
+{% endblock %}

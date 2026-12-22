@@ -1,0 +1,9 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Cuenta creada · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="panel">
+    <h1>Cuenta creada</h1>
+    <p>Usa tu correo y contraseña para entrar.</p>
+    <a class="boton" href="{% url 'hotel:ingresar' %}">Iniciar sesión</a>
+</section>
+{% endblock %}

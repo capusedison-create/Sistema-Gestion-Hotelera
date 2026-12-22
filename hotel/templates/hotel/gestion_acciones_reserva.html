@@ -1,0 +1,37 @@
+<div class="acciones-reserva">
+    {% if perms.hotel.add_pago and reserva.estado not in reserva.LIBRES and reserva.saldo > 0 %}
+        {% if reserva.es_conjunta %}
+            <a class="boton" href="{% url 'hotel:pago_conjunto' reserva.orden_id %}{% if bandeja %}?bandeja={{ bandeja }}{% endif %}">
+                {% if reserva.estado == "revision" %}Verificar transferencia conjunta{% else %}Registrar pago conjunto{% endif %}
+            </a>
+        {% else %}
+            <a class="boton" href="{% url 'hotel:gestion_crear' 'pagos' %}?reserva={{ reserva.pk }}{% if bandeja %}&amp;bandeja={{ bandeja }}{% endif %}">
+                {% if reserva.estado == "revision" %}Verificar transferencia{% else %}Registrar pago{% endif %}
+            </a>
+        {% endif %}
+    {% endif %}
+    {% if perms.hotel.change_reserva %}
+        <form class="botones" method="post" action="{% url 'hotel:operar' reserva.pk %}" data-espera="Guardando…">
+            {% csrf_token %}
+            {% if bandeja %}<input type="hidden" name="bandeja" value="{{ bandeja }}">{% endif %}
+            {% if reserva.estado == "revision" and perms.hotel.add_pago %}
+                <button class="boton-secundario boton--riesgo" type="submit" name="accion" value="rechazar">Rechazar referencia</button>
+            {% elif reserva.estado == "confirmada" %}
+                <button class="{% if reserva.saldo > 0 %}boton-secundario{% else %}boton{% endif %}" type="submit" name="accion" value="entrada">Registrar entrada</button>
+                <button class="boton-secundario" type="submit" name="accion" value="ausente">No se presentó</button>
+            {% elif reserva.estado == "alojada" %}
+                <button class="boton" type="submit" name="accion" value="salida">Registrar salida</button>
+            {% endif %}
+            {% if reserva.estado == "pendiente" or reserva.estado == "confirmada" %}
+                <button class="boton-secundario boton--riesgo" type="submit" name="accion" value="cancelar">Cancelar reserva{% if reserva.es_conjunta %} conjunta{% endif %}</button>
+            {% endif %}
+            {% if perms.hotel.add_pago and reserva.devolucion and not reserva.devuelto_el %}
+                <button class="boton-secundario" type="submit" name="accion" value="devolver">Registrar devolución</button>
+            {% endif %}
+        </form>
+    {% endif %}
+    <div class="ficha-enlaces">
+        {% if perms.hotel.change_reserva %}<a href="{% url 'hotel:gestion_editar' 'reservas' reserva.pk %}">Ficha de reserva</a>{% endif %}
+        {% if perms.hotel.view_movimientohotel %}<a href="{% url 'hotel:historial' %}?reserva={{ reserva.pk }}">Ver historial</a>{% endif %}
+    </div>
+</div>

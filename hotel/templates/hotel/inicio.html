@@ -1,0 +1,66 @@
+{% extends "hotel/acceso_base.html" %}
+{% load static %}
+{% block titulo %}Hotel Oliva · Centro histórico de Cuenca{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'hotel/inicio.css' %}">{% endblock %}
+{% block contenido %}
+<div class="inicio">
+    <section class="oliva-hero" aria-labelledby="titulo-inicio">
+        <img class="oliva-hero-foto" src="{% static 'hotel/oliva-portada-boutique.jpg' %}" width="1536" height="1024" alt="" fetchpriority="high">
+        <div class="oliva-titular">
+            <p class="oliva-etiqueta">{{ informacion.ciudad }}</p>
+            <h1 id="titulo-inicio">Una estancia<br>en el corazón de Cuenca.</h1>
+            <a class="boton boton--bronce" href="#disponibilidad" data-enfocar-fecha>Ver disponibilidad <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <section class="oliva-busqueda" id="disponibilidad" aria-labelledby="titulo-busqueda">
+        <h2 id="titulo-busqueda">Encuentra tu habitación</h2>
+        {% include "hotel/buscador.html" %}
+    </section>
+
+    <section class="oliva-seccion oliva-intro" id="hotel">
+        <h2>Hotel Oliva</h2>
+        <p>{{ informacion.descripcion }}</p>
+    </section>
+
+    <section class="oliva-seccion" id="habitaciones">
+        <h2>Habitaciones</h2>
+        <div class="oliva-tarjetas">
+            {% for tipo in tipos %}
+            <article>
+                <h3>{{ tipo.nombre }}</h3>
+                <p>Hasta {{ tipo.capacidad }} persona{{ tipo.capacidad|pluralize }}</p>
+                <p class="oliva-precio">USD {{ tipo.tarifa_base|floatformat:2 }} <span>por noche</span></p>
+                <a class="oliva-enlace" href="#disponibilidad" data-enfocar-fecha>Consultar fechas <span aria-hidden="true">→</span></a>
+            </article>
+            {% empty %}
+            <p>Consulta las fechas de tu viaje para ver las opciones de estancia.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="oliva-en-el-hotel">
+        <section class="oliva-servicios" id="servicios">
+            <h2>Servicios</h2>
+            <ul>
+                {% for servicio in informacion.lista_servicios %}<li>{{ servicio }}</li>{% empty %}<li>Consulta con recepción.</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="oliva-ubicacion" id="ubicacion">
+            <h2>Ubicación y contacto</h2>
+            <address>{{ informacion.direccion }}<br>{{ informacion.ciudad }}</address>
+            <p><a href="mailto:{{ informacion.correo }}">{{ informacion.correo }}</a></p>
+            <a class="boton boton--bronce" href="https://www.google.com/maps/search/?api=1&amp;query={{ informacion.ciudad|urlencode }}">Ver la zona en el mapa <span aria-hidden="true">↗</span></a>
+            {% if informacion.datos_ilustrativos %}<small></small>{% endif %}
+        </section>
+    </div>
+
+    <section class="oliva-seccion oliva-preguntas">
+        <h2>Antes de tu estancia</h2>
+        <details><summary>¿Cuáles son los horarios?</summary><p>Entrada desde las {{ informacion.entrada|time:"H:i" }}. Salida hasta las {{ informacion.salida|time:"H:i" }} del día de salida. Entre ambos horarios preparamos las habitaciones para las próximas llegadas.</p></details>
+        <details><summary>¿Dónde veo mi reserva?</summary><p>Si reservaste como invitado, usa el código privado en <a href="{% url 'hotel:buscar_reserva' %}">Consultar reserva</a>. Si tienes cuenta, entra a <a href="{% url 'hotel:mi_cuenta' %}">Mis reservas</a>.</p></details>
+    </section>
+
+    <footer class="oliva-pie"><a class="marca" href="{% url 'hotel:inicio' %}">Oliva <small>HOTEL · CUENCA</small></a><a href="#disponibilidad" data-enfocar-fecha>Consultar disponibilidad</a></footer>
+</div>
+{% endblock %}

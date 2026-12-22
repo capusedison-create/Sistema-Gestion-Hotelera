@@ -1,0 +1,36 @@
+{% extends "hotel/gestion_base.html" %}
+{% load tz %}
+{% block titulo %}{{ titulo }} · Hotel Oliva{% endblock %}
+{% block contenido_gestion %}
+<section class="seccion-gestion">
+    <header class="encabezado-pagina">
+        <h1>{{ titulo }}</h1>
+        {% if puede_crear %}
+        <a class="boton" href="{% url 'hotel:gestion_crear' modulo %}">
+            <span aria-hidden="true">+</span>
+            {% if modulo == "pagos" %}Registrar pago{% elif modulo == "tipos" %}Nuevo tipo{% else %}Nuevo usuario{% endif %}
+        </a>
+        {% endif %}
+    </header>
+    {% if filas %}
+    <div class="tabla tabla--movil">
+        <table role="table">
+            <thead><tr>
+                {% for columna in columnas %}<th scope="col">{{ columna }}</th>{% endfor %}
+                {% if puede_editar %}<th scope="col">Acción</th>{% endif %}
+            </tr></thead>
+            <tbody>{% for pk, valores in filas %}
+                <tr role="row">
+                    {% for columna, valor in valores %}
+                        <td data-col="{{ columna }}">{% if modulo == "pagos" and forloop.last %}{{ valor|timezone:"America/Guayaquil"|date:"d/m/Y H:i" }}{% else %}{{ valor }}{% endif %}</td>
+                    {% endfor %}
+                    {% if puede_editar %}<td data-col="Acción"><a class="boton-secundario" href="{% url 'hotel:gestion_editar' modulo pk %}">Editar</a></td>{% endif %}
+                </tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="superficie vacio">Todavía no hay registros.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "hotel/acceso_base.html" %}
+{% block titulo %}Disponibilidad · Hotel Oliva{% endblock %}
+{% block contenido %}
+<section class="seccion seccion--busqueda" id="disponibilidad">
+    <div class="encabezado-pagina">
+        <div><a class="enlace-atrás" href="{% url 'hotel:inicio' %}">← Inicio</a><h1>Consultar disponibilidad</h1></div>
+    </div>
+    <div class="superficie">
+        {% include "hotel/buscador.html" %}
+    </div>
+</section>
+{% if habitaciones != None %}
+<section class="consulta-resultados" id="resultados" aria-labelledby="titulo-resultados">
+    <div class="encabezado-pagina">
+        <div>
+            <h2 id="titulo-resultados">{% if combinaciones %}Combinaciones disponibles{% else %}Habitaciones disponibles{% endif %}</h2>
+            <p>{{ form.cleaned_data.entrada|date:"j M" }} al {{ form.cleaned_data.salida|date:"j M Y" }} · {{ noches }} noche{{ noches|pluralize }} · {{ form.cleaned_data.personas }} persona{{ form.cleaned_data.personas|pluralize }}</p>
+        </div>
+    </div>
+    {% if habitaciones %}
+    <div class="tabla tabla--disponibilidad">
+        <table role="table">
+            <thead><tr><th scope="col">Habitación</th><th scope="col">Tipo</th><th scope="col">Capacidad</th><th scope="col">Tarifa por noche</th><th scope="col">Reserva</th></tr></thead>
+            <tbody>{% for habitacion in habitaciones %}
+                <tr role="row">
+                    <td>{{ habitacion.numero }}</td>
+                    <td>{{ habitacion.tipo.nombre }}</td>
+                    <td>{{ habitacion.tipo.capacidad }}</td>
+                    <td class="monto">USD {{ habitacion.tipo.tarifa_base|floatformat:2 }}</td>
+                    <td><a class="boton" href="{% url 'hotel:confirmar_reserva' habitacion.pk %}?{{ consulta }}" aria-label="Reservar habitación {{ habitacion.numero }}">Reservar <span aria-hidden="true">→</span></a></td>
+                </tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    {% elif combinaciones %}
+        <div class="reservas-cliente">
+            {% for opcion in combinaciones %}
+            <article class="superficie reserva-cliente">
+                <div>
+                    <h3>{{ opcion.habitaciones|length }} habitaciones para {{ opcion.personas }} huéspedes</h3>
+                    <ul>
+                        {% for habitacion in opcion.habitaciones %}
+                            <li>Habitación {{ habitacion.numero }} · {{ habitacion.tipo.nombre }} · Hasta {{ habitacion.tipo.capacidad }} huésped{{ habitacion.tipo.capacidad|pluralize:"es" }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <p>{{ noches }} noche{{ noches|pluralize }} · <strong>USD {{ opcion.total|floatformat:2 }}</strong></p>
+                    <p>Abono por la primera noche · USD {{ opcion.tarifa_noche_acordada|floatformat:2 }}</p>
+                    <a class="boton" href="{% url 'hotel:confirmar_grupo' %}?{{ opcion.consulta }}">Reservar juntas <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+    <div class="vacio superficie">
+        {% if not capacidad_maxima %}
+            <p>Por el momento no hay habitaciones habilitadas para reservar.</p>
+        {% elif form.cleaned_data.personas > capacidad_maxima %}
+            <div>
+                <h3>El grupo necesita más de una habitación</h3>
+                <p>La capacidad máxima es de {{ capacidad_maxima }} huésped{{ capacidad_maxima|pluralize:"es" }} por habitación. Para estas fechas no hay una combinación libre con espacio para todo el grupo.</p>
+                <a class="enlace-atrás" href="#disponibilidad" data-enfocar-fecha>Probar otras fechas</a>
+            </div>
+            <a class="boton boton--suave" href="#{{ form.personas.id_for_label }}">Cambiar número de huéspedes</a>
+        {% else %}
+            <p>No hay habitaciones disponibles para tu grupo en esas fechas.</p>
+            <a class="boton boton--suave" href="#disponibilidad" data-enfocar-fecha>Cambiar fechas</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
