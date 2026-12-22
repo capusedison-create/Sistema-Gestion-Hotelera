@@ -252,10 +252,8 @@ class Reserva(models.Model):
     def save(self, *args, usuario=None, **kwargs):
         nueva = self._state.adding
         if nueva and self.estado == "pendiente":
-            ahora = timezone.now()
-            self.preparar_plazo(ahora)
-            if self.vence <= ahora:
-                raise ValidationError({"fecha_entrada": "Ya pasó la hora límite para reservar en esa fecha."})
+            # Validar tambien las altas directas sin formulario.
+            self.clean()
         super().save(*args, **kwargs)
         if nueva:
             MovimientoHotel.registrar(

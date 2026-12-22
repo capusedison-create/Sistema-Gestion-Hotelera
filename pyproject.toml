@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+testpaths = ["tests", "hotel"]
+python_files = ["test_*.py", "tests.py"]
+markers = ["integration: flujo de Django con base temporal"]
+addopts = "--tb=short"
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "*/tests.py", "*/test_*.py"]
